@@ -4,13 +4,13 @@ package org.firstinspires.ftc.teamcode.hardwareControl.actuators.intakeMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
-import com.qualcomm.robotcore.util.Range;
+
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.hardwareConfig.actuators.intakeMotor.IntakeMotorConstants;
-import org.firstinspires.ftc.teamcode.hardwareControl.actuators.common.SimpleVelocityController;
+import org.firstinspires.ftc.teamcode.hardwareControl.actuators.common.TBHController;
 
 
 public class IntakeMotorController {
@@ -47,10 +47,10 @@ public class IntakeMotorController {
     /**
      * velocity gain
      */
-    private double Kp;
-    private double Kf;
+    private double Kp; // TBH step
+    private double Kf_a, Kf_b, Kf_c; // power curve: a + b*RPM + c*RPM^2
 
-    private SimpleVelocityController velocityController;
+    private TBHController velocityController;
     private boolean initialized = false;
 
     private static final IntakeMotorController INSTANCE = new IntakeMotorController();
@@ -99,7 +99,9 @@ public class IntakeMotorController {
 
         TOLERABLE_ERROR = intakeMotorConstants.tolerableError;
         Kp = intakeMotorConstants.velocityKp;
-        Kf = intakeMotorConstants.velocityKf;
+        Kf_a = intakeMotorConstants.Kf_a;
+        Kf_b = intakeMotorConstants.Kf_b;
+        Kf_c = intakeMotorConstants.Kf_c;
         IDLE_RPM = intakeMotorConstants.idleRPM;
         INTAKE_RPM = intakeMotorConstants.intakeRPM;
         REJECT_RPM = intakeMotorConstants.rejectRPM;
@@ -111,7 +113,7 @@ public class IntakeMotorController {
     }
 
     private void initializeVelControl() {
-        velocityController = new SimpleVelocityController(Kp, telemetry);
+        velocityController = new TBHController(Kp, Kf_a, Kf_b, Kf_c, telemetry);
     }
 
     /** RPM */
@@ -225,9 +227,24 @@ public class IntakeMotorController {
             }
         }
 
+        // Stopped: send 0 and skip TBH (same as the shooters). Otherwise TBH's
+        // "far from target = full power" rule would run the motor full reverse.
+        if (targetVelocity == 0.0) {
+            if (lastPower != 0.0) {
+                intakeMotor.setPower(0.0);
+                lastPower = 0.0;
+            }
+            return;
+        }
+
         double currentVelocity = getCurrentVelocity();
 
-        double power = Range.clip(Kf * targetVelocity + velocityController.calculate(targetVelocity, currentVelocity), -1.0, 1.0);
+        // Reverse speeds (reject): the power curve was measured going forward, so
+        // run TBH on the mirrored (positive) numbers and flip the power it gives back.
+        double direction = (targetVelocity < 0) ? -1.0 : 1.0;
+        double power = direction * velocityController.calculate(direction * targetVelocity, direction * currentVelocity);
+
+
         double intakeCurrent = intakeMotor.getCurrent(CurrentUnit.AMPS);
 
         if (Math.abs(lastPower - power) > 0.02) {

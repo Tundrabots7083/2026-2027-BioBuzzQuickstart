@@ -25,9 +25,14 @@ public class IntakeMotorConstants {
     //public double targetPosition = 0;
     public double tolerableError = 20; //NEEDS TUNING - how close in RPM counts as 'at speed', for isOnTarget() conditional.
 
-    public double velocityKp = 0.0002; //NEEDS TUNING
+    //SPEED CONTROL - take back half (TBHController, same as the shooters)
+    public double velocityKp = 0.0002; //NEEDS TUNING - "Step"
 
-    public double velocityKf = 0.0006; //NEEDS TUNING
+    //Power curve: the starting power for a target RPM is  Kf_a + Kf_b*RPM + Kf_c*RPM^2
+    //Fit these from power-vs-RPM data measured on the REAL intake (see the code map). Placeholders until then:
+    public double Kf_a = 0.05; //NEEDS DATA - power needed just to overcome friction
+    public double Kf_b = 0.0006; //NEEDS DATA - power per RPM (placeholder: 1/1620 for the 1620 RPM motor; 1/435 = 0.0023 for the 435)
+    public double Kf_c = 0; //NEEDS DATA - how much the curve bends at high RPM
 
 
     //JAM DETECTION - NEW, CHECK OVER
