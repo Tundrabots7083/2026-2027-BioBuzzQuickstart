@@ -17,17 +17,18 @@ public class IntakeMotorConstants {
     public DcMotorSimple.Direction motorDirection = DcMotorSimple.Direction.FORWARD; //flip to REVERSE if running intake pushes balls out.
     public DcMotor.ZeroPowerBehavior zeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE;
 
-    public double idleRPM = 200; //NEEDS TUNING - speed when not collecting balls.
-    public double intakeRPM = 600; //NEEDS TUNING - speed while collecting balls.
-    public double rejectRPM = -200; //NEEDS TUNING
+    public double idleRPM = 900; //NEEDS TUNING - speed when not collecting balls.
+    public double intakeRPM = 1500; //NEEDS TUNING - speed while collecting balls.
+    public double rejectRPM = -900; //NEEDS TUNING
 
     //public double startPosition = 0;
     //public double targetPosition = 0;
     public double tolerableError = 30; //NEEDS TUNING - how close in RPM counts as 'at speed', for isOnTarget() conditional.
 
-    public double velocityKp = 0.0002; //NEEDS TUNING
+    public double velocityKp = 0; //NEEDS TUNING
 
     public double velocityKf = 0.00017; //NEEDS TUNING
+    public double velocityKs = 0.03; //NEEDS TUNING - power to beat friction
 
 
     //JAM DETECTION - NEW, CHECK OVER

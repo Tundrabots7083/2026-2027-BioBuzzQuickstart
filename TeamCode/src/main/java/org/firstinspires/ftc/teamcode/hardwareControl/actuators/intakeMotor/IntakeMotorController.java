@@ -49,6 +49,7 @@ public class IntakeMotorController {
      */
     private double Kp;
     private double Kf;
+    private double Ks;
 
     private SimpleVelocityController velocityController;
     private boolean initialized = false;
@@ -100,6 +101,7 @@ public class IntakeMotorController {
         TOLERABLE_ERROR = intakeMotorConstants.tolerableError;
         Kp = intakeMotorConstants.velocityKp;
         Kf = intakeMotorConstants.velocityKf;
+        Ks = intakeMotorConstants.velocityKs;
         IDLE_RPM = intakeMotorConstants.idleRPM;
         INTAKE_RPM = intakeMotorConstants.intakeRPM;
         REJECT_RPM = intakeMotorConstants.rejectRPM;
@@ -227,7 +229,7 @@ public class IntakeMotorController {
 
         double currentVelocity = getCurrentVelocity();
 
-        double power = Range.clip(Kf * targetVelocity + velocityController.calculate(targetVelocity, currentVelocity), -1.0, 1.0);
+        double power = Range.clip(Ks * Math.signum(targetVelocity) + Kf * targetVelocity + velocityController.calculate(targetVelocity, currentVelocity), -1.0, 1.0);
         double intakeCurrent = intakeMotor.getCurrent(CurrentUnit.AMPS);
 
         if (Math.abs(lastPower - power) > 0.02) {
