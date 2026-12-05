@@ -9,7 +9,7 @@ public class IntakeMotorConstants {
     public String motorName = "IntakeMotor";
 
     //public String motorConfigurationType = "clone";
-    public double ticksPerRev = 103.8; // check against gobuilda motor; needs 1620RPM
+    public double ticksPerRev = 28; // check against gobuilda motor; needs 6000 rpm.
     public double achievableMaxRPMFraction = 1.0;
     public double gearing = 1; //check against gear ratio between motor and intake shaft, make sure direct, otherwise change from 1.
     public DcMotor.RunMode mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER;
@@ -23,11 +23,11 @@ public class IntakeMotorConstants {
 
     //public double startPosition = 0;
     //public double targetPosition = 0;
-    public double tolerableError = 20; //NEEDS TUNING - how close in RPM counts as 'at speed', for isOnTarget() conditional.
+    public double tolerableError = 30; //NEEDS TUNING - how close in RPM counts as 'at speed', for isOnTarget() conditional.
 
     public double velocityKp = 0.0002; //NEEDS TUNING
 
-    public double velocityKf = 0.0006; //NEEDS TUNING
+    public double velocityKf = 0.00017; //NEEDS TUNING
 
 
     //JAM DETECTION - NEW, CHECK OVER
