@@ -14,7 +14,6 @@ public class PollenShooterConstants {
     public DcMotor.RunMode resetMode = DcMotor.RunMode.STOP_AND_RESET_ENCODER;
     public DcMotorSimple.Direction motorDirection = DcMotorSimple.Direction.REVERSE;
     public DcMotor.ZeroPowerBehavior motorZeroPowerBehavior = DcMotor.ZeroPowerBehavior.BRAKE;
-    public double startPosition = 0;
-    public double targetPosition = 0;
+    public double startVelocity = 0;
     public double tolerableError = 30; //rpm
 }

@@ -90,14 +90,14 @@ public class PollenShooterController {
     private void initializeLocalVariablesWithConstants(){
         tbhConstants = new PollenShooterTBHControllerConstants();
 
-        START_VELOCITY = shooterConstants.startPosition;
+        START_VELOCITY = shooterConstants.startVelocity;
         TOLERABLE_ERROR = shooterConstants.tolerableError;
 
-        Kp = tbhConstants.FRONT_Kp;
+        Kp = tbhConstants.velocityKp;
 
-        Kf_a = tbhConstants.FRONT_Kf_a;
-        Kf_b = tbhConstants.FRONT_Kf_b;
-        Kf_c = tbhConstants.FRONT_Kf_c;
+        Kf_a = tbhConstants.powerCurveA;
+        Kf_b = tbhConstants.powerCurveB;
+        Kf_c = tbhConstants.powerCurveC;
     }
 
     private void initializeTBHController(){
