@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.OpModes.test.actuators;
+package org.firstinspires.ftc.teamcode.OpModes.tests.actuators.pollenShooter;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.JoinedTelemetry;

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.OpModes.tests;
+package org.firstinspires.ftc.teamcode.OpModes.tests.actuators.intake;
 
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
