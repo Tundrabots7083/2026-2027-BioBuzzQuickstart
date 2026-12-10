@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigu
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.hardwareConfig.actuators.pollenShooter.PollenShooterConstants;
+import org.firstinspires.ftc.teamcode.utils.CsvLogger;
 
 import java.util.List;
 
@@ -22,6 +23,8 @@ public class CalibratePollenShooterOpMode extends LinearOpMode {
     public static double currentPower = 0.0;
 
     private DcMotorEx shooterMotor;
+    private double previousVelocity=0.0;
+
 
     PollenShooterConstants shooterConstants;
 
@@ -44,26 +47,40 @@ public class CalibratePollenShooterOpMode extends LinearOpMode {
         setupConstants();
         initializeMotor(hardwareMap);
 
+        CsvLogger logger = new CsvLogger("shooter_", "velocity", "power");
+
+
         joinedTelemetry.addData("TestPollenShooterOpMode", "runOpMode started");
         joinedTelemetry.update();
 
         waitForStart();
 
-        while (opModeIsActive()) {
+        try {
+            while (opModeIsActive()) {
 
-            shooterMotor.setPower(currentPower);
+                shooterMotor.setPower(currentPower);
+                double currentVelocity = getCurrentVelocity();
 
+                //log only if the current velocity has increased by at least 250
+                if(currentVelocity >= previousVelocity + 250) {
+                    logger.log(currentVelocity, currentPower);
 
-            joinedTelemetry.addData("[PollenShooterCalibration] CurrentVelocity", getCurrentVelocity());
-            joinedTelemetry.addData("[PollenShooterCalibration] CurrentPower", currentPower);
+                    previousVelocity = currentVelocity;
+                }
+                joinedTelemetry.addData("[PollenShooterCalibration] CurrentVelocity", currentVelocity);
+                joinedTelemetry.addData("[PollenShooterCalibration] CurrentPower", currentPower);
+                joinedTelemetry.addData("TestPollenShooterOpMode log file path", logger.getFilePath());
 
-            joinedTelemetry.update();
+                joinedTelemetry.update();
 
-            // Clear the bulk cache for each Lynx module hub. This must be performed once per loop
-            // as the bulk read caches are being handled manually.
-            for (LynxModule hub : allHubs) {
-                hub.clearBulkCache();
+                // Clear the bulk cache for each Lynx module hub. This must be performed once per loop
+                // as the bulk read caches are being handled manually.
+                for (LynxModule hub : allHubs) {
+                    hub.clearBulkCache();
+                }
             }
+        } finally {
+            logger.close();
         }
     }
 
