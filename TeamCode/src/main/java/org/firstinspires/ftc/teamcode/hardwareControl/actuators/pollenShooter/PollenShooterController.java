@@ -50,6 +50,7 @@ public class PollenShooterController {
 
     // Public method to access the singleton instance
     public static PollenShooterController getInstance() {
+
         return INSTANCE;
     }
 
@@ -70,6 +71,7 @@ public class PollenShooterController {
     }
 
     private void setupConstants() {
+
         shooterConstants = new PollenShooterConstants();
     }
 
@@ -179,7 +181,7 @@ public class PollenShooterController {
             shooterMotor.setPower(tbhPower);
             lastPower = tbhPower;
         }
-        telemetry.addData("[PollenNectarShooterController] SentPower:", tbhPower);
+        telemetry.addData("[PollenShooterController] SentPower:", tbhPower);
 
     }
 }
