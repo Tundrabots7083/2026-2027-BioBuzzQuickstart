@@ -7,11 +7,8 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.PwmControl;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.hardwareConfig.actuators.pollenElevator.PollenElevatorConstants;
 import org.firstinspires.ftc.teamcode.hardwareConfig.actuators.pollenShooter.PollenShooterConstants;
 import org.firstinspires.ftc.teamcode.hardwareControl.actuators.pollenShooter.PollenShooterController;
 
@@ -25,8 +22,6 @@ import java.util.List;
  * Everything is set from PANELS on the laptop (http://192.168.43.1:8001):
  *   shooterPower       flywheel power, 0 to 1 (0 = stopped)
  *   useRPM / targetRPM true = hold targetRPM with take back half instead of a fixed power
- *   elevatorPosition   elevator servo position, 0 to 1
- *   elevatorMin / Max  safety limits for the elevator (tighten once you know its ends)
  *
  * Gamepad 1 records each shot:  A = made it,  B = missed.
  * The last shots are listed on the screen: photograph it before you stop.
@@ -41,9 +36,6 @@ public class TestPollenShotOpMode extends LinearOpMode {
     public static double shooterPower = 0.0;
     public static boolean useRPM = false;
     public static double targetRPM = 3000;
-    public static double elevatorPosition = 0.50;
-    public static double elevatorMin = 0.0;
-    public static double elevatorMax = 1.0;
 
     static final int SHOTS_SHOWN = 12;
 
@@ -63,19 +55,14 @@ public class TestPollenShotOpMode extends LinearOpMode {
         shooter.initialize(hardwareMap, joinedTelemetry);
         DcMotorEx shooterMotor = hardwareMap.get(DcMotorEx.class, new PollenShooterConstants().motorName);
 
-        // Elevator servo, driven directly by position
-        ServoImplEx elevator = hardwareMap.get(ServoImplEx.class, new PollenElevatorConstants().name);
-        elevator.setPwmRange(new PwmControl.PwmRange(500, 2500));
 
         joinedTelemetry.addLine("Ready. Open Panels at 192.168.43.1:8001, then press Start.");
-        joinedTelemetry.addLine("The elevator moves to elevatorPosition at Start.");
         joinedTelemetry.update();
 
         waitForStart();
 
         // ---------- STATE ----------
         boolean lastUseRPM = useRPM;
-        double lastElevatorSent = -1;
         boolean lastA = false, lastB = false;
         List<String> shots = new ArrayList<>();
         int shotNumber = 0;
@@ -103,12 +90,6 @@ public class TestPollenShotOpMode extends LinearOpMode {
             }
             double rpm = shooter.getCurrentVelocity();
 
-            // ===== Elevator =====
-            double elevatorTarget = Range.clip(elevatorPosition, elevatorMin, elevatorMax);
-            if (elevatorTarget != lastElevatorSent) {
-                elevator.setPosition(elevatorTarget);
-                lastElevatorSent = elevatorTarget;
-            }
 
             // ===== Record shots (A = made, B = missed) =====
             boolean aPressed = gamepad1.a && !lastA;
@@ -118,8 +99,8 @@ public class TestPollenShotOpMode extends LinearOpMode {
             if (aPressed || bPressed) {
                 shotNumber++;
                 String setting = useRPM ? String.format("%.0f rpm", targetRPM) : String.format("%.2f pwr", shooterPower);
-                shots.add(String.format("#%d  %s (%.0f) | elev %.3f | %s",
-                        shotNumber, setting, rpm, elevatorTarget, aPressed ? "MADE" : "missed"));
+                shots.add(String.format("#%d  %s (%.0f) | %s",
+                        shotNumber, setting, rpm, aPressed ? "MADE" : "missed"));
                 if (shots.size() > SHOTS_SHOWN) shots.remove(0);
             }
 
@@ -127,8 +108,6 @@ public class TestPollenShotOpMode extends LinearOpMode {
             joinedTelemetry.addData("Mode", useRPM ? "RPM (take back half)" : "POWER");
             joinedTelemetry.addData("Setting", useRPM ? String.format("%.0f rpm", targetRPM) : String.format("%.2f power", shooterPower));
             joinedTelemetry.addData("Current RPM", "%.0f", rpm);
-            joinedTelemetry.addData("Elevator position", "%.3f%s", elevatorTarget,
-                    elevatorTarget != elevatorPosition ? "  (held at a limit)" : "");
             joinedTelemetry.addLine("--- shots: A = made, B = missed ---");
             for (String line : shots) {
                 joinedTelemetry.addLine(line);
