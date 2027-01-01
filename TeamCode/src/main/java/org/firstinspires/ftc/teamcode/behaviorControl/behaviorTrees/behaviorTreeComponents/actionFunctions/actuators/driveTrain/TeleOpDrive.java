@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.hardwareControl.sensors.gamepad.GamepadDel
  *
  *   gamepad1 left stick      drive forward/back and strafe
  *   gamepad1 right stick X   turn
- *   gamepad2 right bumper    toggle slow mode (same as last season)
+ *   gamepad1 right bumper    toggle slow mode (last season: gamepad2)
  *
  * Robot-centric: "forward" is wherever the robot is facing.
  * BRAKE PAD: while the blackboard says driveLocked = true (set by PollenShootAction),
@@ -27,7 +27,7 @@ public class TeleOpDrive implements ActionFunction {
     /** Slow mode multiplies every stick by this (last season: 0.5). TUNE with the drivers. */
     private static final double SLOW_MULTIPLIER = 0.5;
 
-    private boolean slowMode = false;   // toggled by gamepad2 right bumper
+    private boolean slowMode = false;   // toggled by gamepad1 right bumper
 
     public TeleOpDrive(Telemetry telemetry, DriveTrainController driveTrainController) {
         this.telemetry = telemetry;
@@ -43,9 +43,9 @@ public class TeleOpDrive implements ActionFunction {
             return Status.SUCCESS;
         }
 
-        // gamepad2 right bumper: toggle slow mode
-        GamepadDelta gamepad2Delta = (GamepadDelta) blackBoard.getValue("gamepad2Delta");
-        if (gamepad2Delta != null && gamepad2Delta.rightBumperPressed) {
+        // gamepad1 right bumper: toggle slow mode
+        GamepadDelta gamepad1Delta = (GamepadDelta) blackBoard.getValue("gamepad1Delta");
+        if (gamepad1Delta != null && gamepad1Delta.rightBumperPressed) {
             slowMode = !slowMode;
         }
 
