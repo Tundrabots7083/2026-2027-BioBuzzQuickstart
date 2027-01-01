@@ -93,11 +93,11 @@ public class PollenShooterController {
         START_VELOCITY = shooterConstants.startPosition;
         TOLERABLE_ERROR = shooterConstants.tolerableError;
 
-        Kp = tbhConstants.FRONT_Kp;
+        Kp = tbhConstants.POLLEN_Kp;
 
-        Kf_a = tbhConstants.FRONT_Kf_a;
-        Kf_b = tbhConstants.FRONT_Kf_b;
-        Kf_c = tbhConstants.FRONT_Kf_c;
+        Kf_a = tbhConstants.POLLEN_Kf_a;
+        Kf_b = tbhConstants.POLLEN_Kf_b;
+        Kf_c = tbhConstants.POLLEN_Kf_c;
     }
 
     private void initializeTBHController(){

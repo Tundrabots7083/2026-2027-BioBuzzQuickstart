@@ -6,17 +6,26 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import org.firstinspires.ftc.teamcode.hardwareControl.actuators.pollenShooter.PollenShooterController;
 
 import java.util.List;
 
 @Configurable
-@Autonomous(name = "Test Shooter", group = "test")
+@TeleOp(name = "Test Pollen Shooter", group = "test")
 public class TestPollenShooterOpMode extends LinearOpMode {
 
     public static double velocityTargetPosition = 50;
-  PollenShooterController shooterController;
+    PollenShooterController shooterController;
+    private Servo linearServo;
+
+    public static double elevationPosition = 0;
+
+
+
 
     private long lastTime = System.nanoTime();
 
@@ -48,10 +57,14 @@ public class TestPollenShooterOpMode extends LinearOpMode {
 
         this.shooterController.reset();
         this.shooterController.initialize(hardwareMap, joinedTelemetry);
+
+        linearServo = hardwareMap.get(Servo.class, "ElevationServo");
+        linearServo.setPosition(elevationPosition);
         /// End Shooter
 
         while (opModeIsActive()) {
             shooterController.spinToTargetVelocity(velocityTargetPosition);
+            linearServo.setPosition(elevationPosition);
 
             long currentTime = System.nanoTime();
             double loopTimeMs = (currentTime - lastTime) / 1e6;

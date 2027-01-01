@@ -17,4 +17,8 @@ public class NectarShooterConstants {
     public double startPosition = 0;
     public double targetPosition = 0;
     public double tolerableError = 30; //rpm
+
+    public String elevationServoName = "ElevationServo";
+    public double extendedPosition = 50;    //mm
+    public double retractedPositon = 0;     //mm
 }
